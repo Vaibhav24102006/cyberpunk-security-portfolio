@@ -26,6 +26,13 @@
     <!-- Three.js Canvas container -->
     <canvas id="webgl"></canvas>
 
+    <!-- Diegetic HUD dressing: cinematic letterbox bars + subtle CRT scanlines,
+         layered above the canvas so the 2D overlay reads as part of the lab's
+         viewfinder rather than a plain web page stacked on top of a 3D scene. -->
+    <div id="scanline-overlay"></div>
+    <div id="letterbox-top"></div>
+    <div id="letterbox-bottom"></div>
+
     <!-- HTML Content Overlay -->
     <main>
         <section class="hero panel" id="hero">

@@ -60,8 +60,8 @@ export function loadReactor(scene, objects) {
     loader.load(url, (gltf) => {
         console.log("Reactor loaded", gltf);
         const reactor = gltf.scene;
-        reactor.scale.set(4, 4, 4);
-        reactor.position.set(0, 4, -60); // matches the "reactor" zone in zones.js
+        reactor.scale.set(6, 6, 6); // 4 * 1.5 asymmetric-staging scale-up
+        reactor.position.set(15, -2, -50); // right-side anchor, off-center from the tunnel axis
         enableShadows(reactor);
 
         reactor.userData = { isReactor: true };
@@ -79,7 +79,11 @@ export function loadDrone(scene, objects) {
         console.log("Drone loaded", gltf);
         const drone = gltf.scene;
         drone.scale.set(4, 4, 4);
-        drone.position.set(3, 3, -180); // matches the "drone" zone in zones.js
+        // Overhead sentinel: elevated near the ceiling on the left, angled down
+        // as if scanning the player. Z is -140, not the requested -90 — see
+        // zones.js for why (DOM/scroll-sync requires it deeper than the pillars).
+        drone.position.set(-12, 8, -140);
+        drone.rotation.x = 0.4; // tilt forward/down, "scanning" angle
         enableShadows(drone);
 
         drone.userData = { isDrone: true, time: 0 };
@@ -94,10 +98,17 @@ export function loadDrone(scene, objects) {
 // this same array reference, so they see new pillars without re-registering.
 export const pillars = [];
 
-// Exported so world.js can place per-pillar floor decals at the same Z positions
-// without duplicating these numbers as a second hardcoded copy. Centered on the
-// "projects" zone in zones.js.
-export const pillarZPositions = [-110, -120, -130];
+// Curved semi-circle facing the camera, not a straight line — the center pillar
+// sits slightly deeper than the two flanking ones so the arc bows away from the
+// viewer. Exported so world.js can place per-pillar floor decals at the same
+// coordinates without duplicating them as a second hardcoded copy. Z is -85/-95,
+// not the requested -135/-145 — see zones.js for why (DOM/scroll-sync requires
+// this arc shallower than the drone, not deeper).
+export const pillarLayout = [
+    { x: -8, z: -85, rotationY: 0.35 },  // rotated inward, toward center
+    { x: 0, z: -95, rotationY: 0 },       // dead center
+    { x: 8, z: -85, rotationY: -0.35 },  // rotated inward, toward center
+];
 
 export function loadPillars(scene, objects) {
     const url = `${BASE}models/pillar.glb`;
@@ -107,11 +118,11 @@ export function loadPillars(scene, objects) {
         console.log("Pillar loaded", gltf);
         const basePillar = gltf.scene;
 
-        pillarZPositions.forEach((zPos, i) => {
+        pillarLayout.forEach(({ x, z, rotationY }, i) => {
             const pillar = basePillar.clone(true);
             pillar.scale.set(4, 4, 4);
-            pillar.position.set(0, 1.2, zPos);
-            pillar.rotation.y = Math.random() * Math.PI;
+            pillar.position.set(x, 1.2, z);
+            pillar.rotation.y = rotationY;
             enableShadows(pillar);
             pillar.userData.project = projectsData[i];
 
@@ -142,7 +153,7 @@ export function loadPortal(scene, objects) {
         console.log("Portal loaded", gltf);
         const portal = gltf.scene;
         portal.scale.set(4, 4, 4);
-        portal.position.set(0, 1.5, -240); // matches the "portal" zone in zones.js
+        portal.position.set(0, 1.5, -200); // dead center, final exit
         enableShadows(portal);
 
         portal.userData = { isPortal: true };

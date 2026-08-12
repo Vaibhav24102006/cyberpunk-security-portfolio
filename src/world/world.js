@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { zones } from './zones.js';
-import { loadGuardian, loadReactor, loadDrone, loadPillars, loadPortal, pillarZPositions } from './models.js';
+import { loadGuardian, loadReactor, loadDrone, loadPillars, loadPortal, pillarLayout } from './models.js';
 
 const objects = [];
 
@@ -11,9 +11,10 @@ const objects = [];
 // Kept to InstancedMesh for every repeated element to stay cheap.
 function buildEnvironment(scene) {
     // --- The Conduit: hex-ring tunnel ---
-    // Extended to -260 (past the portal at -240) to cover the full Phase 5 corridor.
+    // Shortened along with the corridor — portal now sits at -200 (was -240) —
+    // extended 20 units past it for margin, same ratio as before.
     const tunnelStart = 10;
-    const tunnelEnd = -260;
+    const tunnelEnd = -220;
     const ringSpacing = 5;
     const ringCenterY = 3;
     const majorRadius = 13;
@@ -112,7 +113,8 @@ function buildEnvironment(scene) {
             metalness: 0.6, roughness: 0.3, transparent: true, opacity: 0.85,
         })
     );
-    containmentRing.position.set(0, 4, -60); // matches loadReactor's position in models.js
+    containmentRing.position.set(15, -2, -50); // matches loadReactor's position in models.js
+    containmentRing.scale.set(1.5, 1.5, 1.5); // matches the reactor's 1.5x asymmetric-staging scale-up
     containmentRing.rotation.x = Math.PI / 2.4;
     containmentRing.userData = { isContainmentRing: true };
     scene.add(containmentRing);
@@ -120,16 +122,18 @@ function buildEnvironment(scene) {
 
     // --- Containment: a static tether beam anchoring the Drone to the floor ---
     // Static rather than tracking the drone's live position — the hover bob is
-    // only ±0.3 units against a 4-unit beam, not worth coupling to models.js.
+    // only ±0.3 units against a 10-unit beam, not worth coupling to models.js.
+    // Stretched from the Phase 4 height of 4 to 10 units to reach the drone's
+    // new ceiling-height (y=8) overhead-sentinel position.
     const tetherBeam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.04, 0.04, 4, 8, 1, true),
+        new THREE.CylinderGeometry(0.04, 0.04, 10, 8, 1, true),
         new THREE.MeshBasicMaterial({
             color: 0x00f0ff, transparent: true, opacity: 0.25,
             blending: THREE.AdditiveBlending, depthWrite: false,
             side: THREE.DoubleSide, toneMapped: false,
         })
     );
-    tetherBeam.position.set(3, 0, -180); // x/z match loadDrone's position in models.js
+    tetherBeam.position.set(-12, 3, -140); // x/z match loadDrone's position in models.js
     scene.add(tetherBeam);
 
     // --- Containment: glowing floor decals at the base of each pillar ---
@@ -137,10 +141,10 @@ function buildEnvironment(scene) {
         color: 0xff00ff, transparent: true, opacity: 0.5,
         blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
     });
-    pillarZPositions.forEach((zPos) => {
+    pillarLayout.forEach(({ x, z }) => {
         const decal = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.4, 32), decalMaterial);
         decal.rotation.x = -Math.PI / 2;
-        decal.position.set(0, -1.98, zPos);
+        decal.position.set(x, -1.98, z);
         scene.add(decal);
     });
 }
@@ -180,19 +184,19 @@ export function setupWorld(scene) {
     scene.add(cyanLight);
 
     const reactorLight = new THREE.PointLight(0xa855f7, 1.1, 25);
-    reactorLight.position.set(0, 5, -60); // Reactor zone glow
+    reactorLight.position.set(15, 3, -50); // Reactor zone glow — matches the right-side anchor
     scene.add(reactorLight);
 
     const magentaLight = new THREE.PointLight(0xff00ff, 1.0, 30);
-    magentaLight.position.set(-10, 5, -120); // Projects zone bounce
+    magentaLight.position.set(0, 5, -90); // Projects zone bounce — centered on the pillar arc
     scene.add(magentaLight);
 
     const droneLight = new THREE.PointLight(0x00f0ff, 1.0, 25);
-    droneLight.position.set(3, 4, -180); // Drone zone glow
+    droneLight.position.set(-12, 7, -140); // Drone zone glow — matches the overhead sentinel
     scene.add(droneLight);
 
     const portalLight = new THREE.PointLight(0x00f0ff, 1.0, 25);
-    portalLight.position.set(0, 3, -240); // Portal zone glow
+    portalLight.position.set(0, 3, -200); // Portal zone glow
     scene.add(portalLight);
     // Point lights stay shadow-free by design: cube-map shadows on five point
     // lights across every mesh in the scene is a heavy cost we're not paying
@@ -332,13 +336,13 @@ export function setupWorld(scene) {
     const gridTexture = new THREE.CanvasTexture(canvas);
     gridTexture.wrapS = THREE.RepeatWrapping;
     gridTexture.wrapT = THREE.RepeatWrapping;
-    // Tile density held at ~3 world units/tile across the new elongated floor
-    // (320/107 ≈ 120/40, matching the original ratio) so tiles don't stretch.
-    gridTexture.repeat.set(40, 107);
+    // Tile density held at ~3 world units/tile (260/87 ≈ 120/40, matching the
+    // original ratio) so tiles don't stretch. Shortened along with the corridor.
+    gridTexture.repeat.set(40, 87);
 
-    // Floor extended to 120x320 and recentered so it spans the full corridor,
-    // from the hero zone (z=0) down past the portal zone (z=-240).
-    const gridGeo = new THREE.PlaneGeometry(120, 320);
+    // Floor sized to span the shorter asymmetric-staging corridor, from the
+    // hero zone (z=0) down past the portal zone (z=-200).
+    const gridGeo = new THREE.PlaneGeometry(120, 260);
     const gridMat = new THREE.MeshStandardMaterial({
         color: 0x050510,
         map: gridTexture,
@@ -354,8 +358,8 @@ export function setupWorld(scene) {
     const neonFloor = new THREE.Mesh(gridGeo, gridMat);
     neonFloor.rotation.x = -Math.PI / 2;
     neonFloor.position.y = -2;
-    // Recentered on the corridor's midpoint so the plane covers z=35 to z=-285.
-    neonFloor.position.z = -125;
+    // Recentered on the corridor's midpoint so the plane covers z=25 to z=-235.
+    neonFloor.position.z = -105;
     neonFloor.receiveShadow = true;
     scene.add(neonFloor);
 
@@ -395,7 +399,10 @@ export function updateWorld(delta) {
         // GLTF Models Animations
         if (obj.userData.isDrone) {
             obj.userData.time += 0.05 * dt60; // Time accumulator for drone
-            obj.position.y = 2 + Math.sin(obj.userData.time) * 0.3;
+            // Baseline raised to 8 (was 2) to match the overhead-sentinel elevation
+            // set in models.js — this line runs every frame and would otherwise
+            // silently pull the drone back down to the old height.
+            obj.position.y = 8 + Math.sin(obj.userData.time) * 0.3;
         }
 
         if (obj.userData.isReactor) {

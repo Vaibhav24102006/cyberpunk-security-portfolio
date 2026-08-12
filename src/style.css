@@ -94,6 +94,43 @@ h3,
     outline: none;
 }
 
+/* Diegetic HUD dressing — sits above the canvas, below the loader (z-index 1000) */
+#scanline-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom,
+            rgba(255, 255, 255, 0.025) 0px,
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px,
+            transparent 3px);
+    mix-blend-mode: overlay;
+}
+
+#letterbox-top,
+#letterbox-bottom {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    height: 4vh;
+    background: #000;
+    z-index: 999;
+    pointer-events: none;
+}
+
+#letterbox-top {
+    top: 0;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 1px 12px rgba(0, 240, 255, 0.25);
+}
+
+#letterbox-bottom {
+    bottom: 0;
+    border-top: 1px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 -1px 12px rgba(0, 240, 255, 0.25);
+}
+
 main {
     position: relative;
     width: 100%;
@@ -126,7 +163,7 @@ h1 {
     margin: 0;
     color: var(--neon-cyan);
     text-transform: uppercase;
-    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5), 0 0 20px rgba(0, 240, 255, 0.3);
+    text-shadow: 0 0 12px rgba(0, 240, 255, 0.7), 0 0 28px rgba(0, 240, 255, 0.4), 0 0 48px rgba(0, 240, 255, 0.2);
     letter-spacing: 0.1em;
     white-space: nowrap;
     overflow: hidden;
@@ -160,7 +197,7 @@ h1 {
 h2 {
     font-size: 3rem;
     color: var(--neon-magenta);
-    text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+    text-shadow: 0 0 12px rgba(255, 0, 255, 0.7), 0 0 26px rgba(255, 0, 255, 0.35);
     margin-bottom: 2rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -175,7 +212,10 @@ h2 {
 }
 
 .glass-container {
-    background: var(--glass-bg);
+    position: relative;
+    /* Raised opacity + a top-edge highlight so panels read as distinct HUD
+       windows against the now much darker, foggier 3D scene behind them. */
+    background: linear-gradient(180deg, rgba(0, 240, 255, 0.07), transparent 40%), rgba(10, 10, 26, 0.75);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--glass-border);
@@ -183,7 +223,7 @@ h2 {
     padding: 3rem;
     max-width: 800px;
     text-align: center;
-    box-shadow: 0 0 30px rgba(0, 240, 255, 0.1) inset;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.1) inset, 0 8px 32px rgba(0, 0, 0, 0.5);
     transition: all 0.3s ease;
 }
 
@@ -192,10 +232,36 @@ h2 {
     border-color: rgba(0, 240, 255, 0.6);
 }
 
+/* HUD corner brackets — a cyber-panel accent on two opposite corners */
+.glass-container::before,
+.glass-container::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px var(--neon-cyan));
+}
+
+.glass-container::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid var(--neon-cyan);
+    border-left: 2px solid var(--neon-cyan);
+}
+
+.glass-container::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 2px solid var(--neon-cyan);
+    border-right: 2px solid var(--neon-cyan);
+}
+
 .glass-container p {
     font-size: 1.2rem;
     line-height: 1.6;
     margin: 0;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 .skill-list {

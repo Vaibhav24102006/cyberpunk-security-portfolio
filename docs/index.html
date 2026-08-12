@@ -10,13 +10,29 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;500;700;900&display=swap"
         rel="stylesheet">
-  <script type="module" crossorigin src="/cyberpunk-security-portfolio/assets/index-IWQksTwh.js"></script>
-  <link rel="stylesheet" crossorigin href="/cyberpunk-security-portfolio/assets/index-C4MZBq00.css">
+  <script type="module" crossorigin src="/cyberpunk-security-portfolio/assets/index-sh3WAaS1.js"></script>
+  <link rel="stylesheet" crossorigin href="/cyberpunk-security-portfolio/assets/index-CY-mMF8O.css">
 </head>
 
 <body>
+    <!-- Boot-sequence loading gate: blocks the viewport until every GLB has loaded -->
+    <div id="loader">
+        <p id="loader-text">SYSTEM BOOTING<span class="loader-ellipsis">...</span></p>
+        <div id="loader-bar-track">
+            <div id="loader-bar-fill"></div>
+        </div>
+        <p id="progress">0%</p>
+    </div>
+
     <!-- Three.js Canvas container -->
     <canvas id="webgl"></canvas>
+
+    <!-- Diegetic HUD dressing: cinematic letterbox bars + subtle CRT scanlines,
+         layered above the canvas so the 2D overlay reads as part of the lab's
+         viewfinder rather than a plain web page stacked on top of a 3D scene. -->
+    <div id="scanline-overlay"></div>
+    <div id="letterbox-top"></div>
+    <div id="letterbox-bottom"></div>
 
     <!-- HTML Content Overlay -->
     <main>

@@ -44,6 +44,14 @@ export function setupScroll(camera, scene) {
                 // Keep the camera looking slightly forward
                 camera.rotation.y = Math.sin(currentZ * 0.05) * 0.1;
                 camera.rotation.x = Math.sin(currentZ * 0.03) * 0.05;
+
+                // Pan right as the camera passes the Reactor (right-side anchor,
+                // x=15, z=-50): a gaussian bias on rotation.y peaking at z=-50,
+                // the same falloff technique used for the Guardian fly-over above,
+                // just wider (sigma=15) for a slower, more deliberate pan than the
+                // Guardian's reactive avoidance arc.
+                const reactorProximity = Math.exp(-(((currentZ + 50) / 15) ** 2));
+                camera.rotation.y += -0.18 * reactorProximity;
             }
         }
     });
