@@ -1,43 +1,211 @@
 import * as THREE from 'three';
 import { zones } from './zones.js';
-import { loadGuardian, loadReactor, loadDrone, loadPillars, loadPortal } from './models.js';
+import { loadGuardian, loadReactor, loadDrone, loadPillars, loadPortal, pillarZPositions } from './models.js';
 
 const objects = [];
 
+// Builds the architectural shell around the floating assets: a hexagonal
+// "conduit" tunnel spanning the whole scroll corridor, plus per-asset
+// containment structures (dais, field ring, tether beam, floor decals) so
+// each model reads as installed in a facility rather than floating in a void.
+// Kept to InstancedMesh for every repeated element to stay cheap.
+function buildEnvironment(scene) {
+    // --- The Conduit: hex-ring tunnel ---
+    // Extended to -260 (past the portal at -240) to cover the full Phase 5 corridor.
+    const tunnelStart = 10;
+    const tunnelEnd = -260;
+    const ringSpacing = 5;
+    const ringCenterY = 3;
+    const majorRadius = 13;
+    const minorRadius = 10.5;
+    const ringCount = Math.floor((tunnelStart - tunnelEnd) / ringSpacing) + 1;
+
+    // Heavy dark industrial steel, not neon: near-black base color, high
+    // metalness, and only a faint emissive edge — enough to hint the structure
+    // out of the fog without reading as a glowing arcade hoop.
+    const majorMaterial = new THREE.MeshStandardMaterial({
+        color: 0x0a0a12, metalness: 0.9, roughness: 0.2,
+        emissive: 0x0a2a2a, emissiveIntensity: 0.15,
+    });
+    const minorMaterial = new THREE.MeshStandardMaterial({
+        color: 0x0a0a12, metalness: 0.9, roughness: 0.2,
+        emissive: 0x140a1e, emissiveIntensity: 0.12,
+    });
+    const strutMaterial = new THREE.MeshStandardMaterial({
+        color: 0x0a0a12, metalness: 0.9, roughness: 0.25,
+        emissive: 0x050510, emissiveIntensity: 0.08,
+    });
+
+    // tubularSegments=6 makes the torus loop itself hexagonal (not the tube
+    // cross-section) — a solid structural "bulkhead" look, deliberately not
+    // wireframe, since the network nodes and skills orbiters already use
+    // wireframe and everything glowing the same way would flatten the scene.
+    // Thicker tube radii than Phase 4 for a heavier, more load-bearing feel.
+    const majorGeo = new THREE.TorusGeometry(majorRadius, 0.28, 8, 6);
+    const minorGeo = new THREE.TorusGeometry(minorRadius, 0.18, 6, 6);
+
+    const majorRings = new THREE.InstancedMesh(majorGeo, majorMaterial, ringCount);
+    const minorRings = new THREE.InstancedMesh(minorGeo, minorMaterial, ringCount);
+
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < ringCount; i++) {
+        dummy.position.set(0, ringCenterY, tunnelStart - i * ringSpacing);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        majorRings.setMatrixAt(i, dummy.matrix);
+
+        // Offset by half a spacing interval so minor accent rings interleave
+        // between the major structural rings instead of overlapping them.
+        dummy.position.set(0, ringCenterY, tunnelStart - ringSpacing / 2 - i * ringSpacing);
+        dummy.updateMatrix();
+        minorRings.setMatrixAt(i, dummy.matrix);
+    }
+    majorRings.instanceMatrix.needsUpdate = true;
+    minorRings.instanceMatrix.needsUpdate = true;
+    scene.add(majorRings, minorRings);
+
+    // 6 support struts running the tunnel's full length, aligned with the hex
+    // ring's vertices (60° apart) so they visually connect ring to ring.
+    const strutLength = tunnelStart - tunnelEnd;
+    const strutGeo = new THREE.CylinderGeometry(0.08, 0.08, strutLength, 6);
+    const struts = new THREE.InstancedMesh(strutGeo, strutMaterial, 6);
+    for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        dummy.position.set(
+            Math.cos(angle) * majorRadius,
+            ringCenterY + Math.sin(angle) * majorRadius,
+            (tunnelStart + tunnelEnd) / 2
+        );
+        dummy.rotation.set(Math.PI / 2, 0, 0); // align the cylinder's Y axis with world Z
+        dummy.updateMatrix();
+        struts.setMatrixAt(i, dummy.matrix);
+    }
+    struts.instanceMatrix.needsUpdate = true;
+    scene.add(struts);
+
+    // --- Containment: ground the Guardian on a dais with a glowing rim ---
+    const daisBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.6, 2.9, 0.4, 8),
+        new THREE.MeshStandardMaterial({ color: 0x0a0e1a, metalness: 0.7, roughness: 0.4 })
+    );
+    daisBase.position.set(0, -1.79, 0); // bottom sits just above the floor (-2) to avoid z-fighting
+    daisBase.castShadow = true;
+    daisBase.receiveShadow = true;
+    scene.add(daisBase);
+
+    const daisRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.2, 0.05, 8, 32),
+        new THREE.MeshStandardMaterial({
+            color: 0x00f0ff, emissive: 0x00f0ff, emissiveIntensity: 1.2,
+            metalness: 0.3, roughness: 0.3,
+        })
+    );
+    daisRing.rotation.x = Math.PI / 2;
+    daisRing.position.set(0, -1.58, 0);
+    scene.add(daisRing);
+
+    // --- Containment: a counter-rotating field ring housing the Reactor ---
+    const containmentRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.6, 0.1, 8, 40),
+        new THREE.MeshStandardMaterial({
+            color: 0x220033, emissive: 0xa855f7, emissiveIntensity: 0.8,
+            metalness: 0.6, roughness: 0.3, transparent: true, opacity: 0.85,
+        })
+    );
+    containmentRing.position.set(0, 4, -60); // matches loadReactor's position in models.js
+    containmentRing.rotation.x = Math.PI / 2.4;
+    containmentRing.userData = { isContainmentRing: true };
+    scene.add(containmentRing);
+    objects.push(containmentRing);
+
+    // --- Containment: a static tether beam anchoring the Drone to the floor ---
+    // Static rather than tracking the drone's live position — the hover bob is
+    // only ±0.3 units against a 4-unit beam, not worth coupling to models.js.
+    const tetherBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.04, 4, 8, 1, true),
+        new THREE.MeshBasicMaterial({
+            color: 0x00f0ff, transparent: true, opacity: 0.25,
+            blending: THREE.AdditiveBlending, depthWrite: false,
+            side: THREE.DoubleSide, toneMapped: false,
+        })
+    );
+    tetherBeam.position.set(3, 0, -180); // x/z match loadDrone's position in models.js
+    scene.add(tetherBeam);
+
+    // --- Containment: glowing floor decals at the base of each pillar ---
+    const decalMaterial = new THREE.MeshBasicMaterial({
+        color: 0xff00ff, transparent: true, opacity: 0.5,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    });
+    pillarZPositions.forEach((zPos) => {
+        const decal = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.4, 32), decalMaterial);
+        decal.rotation.x = -Math.PI / 2;
+        decal.position.set(0, -1.98, zPos);
+        scene.add(decal);
+    });
+}
+
 export function setupWorld(scene) {
-    // 1. Lighting (Cyberpunk Palette)
-    const ambient = new THREE.AmbientLight(0xffffff, 0.2); // low ambient
+    // 1. Lighting — Phase 5: near-pitch-black ambient, dim directional rim
+    // light, and small localized point lights near each asset. The zones are
+    // now 60-120 units apart, so darkness + fog is what actually hides the
+    // next asset until the camera approaches it.
+    const ambient = new THREE.AmbientLight(0xffffff, 0.05);
     scene.add(ambient);
 
-    const dirLight = new THREE.DirectionalLight(0xa855f7, 0.5); // faint purple rim light
+    const dirLight = new THREE.DirectionalLight(0xa855f7, 0.4); // faint purple rim light
     dirLight.position.set(0, 10, 10);
     scene.add(dirLight);
 
-    const cyanLight = new THREE.PointLight(0x00f0ff, 2, 30);
+    // Shadow frustum covers the hero + reactor zones (z=0 to z=-60), the two
+    // nearest and most visible legs of the corridor. The drone/projects/portal
+    // zones are far enough into the fog + low ambient that missing directional
+    // shadows there isn't noticeable, and a frustum wide enough to cover all
+    // 250 units at usable resolution isn't a trade worth making.
+    dirLight.target.position.set(0, 0, -40);
+    scene.add(dirLight.target);
+
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 150;
+    dirLight.shadow.camera.left = -25;
+    dirLight.shadow.camera.right = 25;
+    dirLight.shadow.camera.top = 50;
+    dirLight.shadow.camera.bottom = -50;
+    dirLight.shadow.bias = -0.0015;
+
+    const cyanLight = new THREE.PointLight(0x00f0ff, 1.2, 25);
     cyanLight.position.set(0, 5, 0); // Hero zone glow
     scene.add(cyanLight);
 
-    const magentaLight = new THREE.PointLight(0xff00ff, 1.5, 40);
-    magentaLight.position.set(-10, 5, -20); // Projects zone bounce
+    const reactorLight = new THREE.PointLight(0xa855f7, 1.1, 25);
+    reactorLight.position.set(0, 5, -60); // Reactor zone glow
+    scene.add(reactorLight);
+
+    const magentaLight = new THREE.PointLight(0xff00ff, 1.0, 30);
+    magentaLight.position.set(-10, 5, -120); // Projects zone bounce
     scene.add(magentaLight);
+
+    const droneLight = new THREE.PointLight(0x00f0ff, 1.0, 25);
+    droneLight.position.set(3, 4, -180); // Drone zone glow
+    scene.add(droneLight);
+
+    const portalLight = new THREE.PointLight(0x00f0ff, 1.0, 25);
+    portalLight.position.set(0, 3, -240); // Portal zone glow
+    scene.add(portalLight);
+    // Point lights stay shadow-free by design: cube-map shadows on five point
+    // lights across every mesh in the scene is a heavy cost we're not paying
+    // until a dedicated performance pass; the directional light carries shadows.
 
     // Grid generation moved to bottom to span whole scene
 
     // Shared Materials
-    const materialCyan = new THREE.MeshStandardMaterial({
-        color: 0x00f0ff, metalness: 0.8, roughness: 0.2, emissive: 0x004444, wireframe: true,
-    });
     const materialCyanSolid = new THREE.MeshStandardMaterial({
         color: 0x00f0ff, metalness: 0.8, roughness: 0.2, emissive: 0x008888,
     });
-    const materialMagenta = new THREE.MeshStandardMaterial({
-        color: 0xff00ff, metalness: 0.9, roughness: 0.1, emissive: 0x440044,
-    });
     const materialPurple = new THREE.MeshStandardMaterial({
         color: 0x8b5cf6, metalness: 0.5, roughness: 0.5, wireframe: true,
-    });
-    const materialBlueEmissive = new THREE.MeshStandardMaterial({
-        color: 0x0044ff, metalness: 0.1, roughness: 0.8, emissive: 0x0022aa,
     });
     const materialLine = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.4 });
 
@@ -47,8 +215,8 @@ export function setupWorld(scene) {
             // Geometric placeholders replaced by GLTF models configured at bottom of setupWorld
         }
 
-        // --- ABOUT ZONE (Network Nodes) ---
-        if (zone.name === 'about') {
+        // --- REACTOR ZONE (Network Nodes) ---
+        if (zone.name === 'reactor') {
             const nodeCount = 6;
             const nodes = [];
             const radius = 6;
@@ -57,6 +225,8 @@ export function setupWorld(scene) {
             const aboutCoreGeo = new THREE.OctahedronGeometry(0.8, 0);
             const aboutCore = new THREE.Mesh(aboutCoreGeo, materialPurple);
             aboutCore.position.set(0, 2, zone.z);
+            aboutCore.castShadow = true;
+            aboutCore.receiveShadow = true;
             aboutCore.userData = { isFloating: true, time: Math.random() * 100, floatSpeed: 0.02, initialY: 2 };
             scene.add(aboutCore);
             objects.push(aboutCore);
@@ -72,6 +242,8 @@ export function setupWorld(scene) {
                 const nodeGeo = new THREE.SphereGeometry(0.3, 16, 16);
                 const node = new THREE.Mesh(nodeGeo, materialCyanSolid);
                 node.position.set(nx, ny, zone.z + nz);
+                node.castShadow = true;
+                node.receiveShadow = true;
                 node.userData = { isFloating: true, time: Math.random() * 100, floatSpeed: 0.01 + Math.random() * 0.02, initialY: ny };
                 scene.add(node);
                 objects.push(node);
@@ -100,11 +272,13 @@ export function setupWorld(scene) {
             // Geometric placeholders replaced by GLTF pillars configured at bottom of setupWorld
         }
 
-        // --- SKILLS ZONE (Orbit System) ---
-        if (zone.name === 'skills') {
+        // --- DRONE ZONE (Orbit System) ---
+        if (zone.name === 'drone') {
             const centerGeo = new THREE.SphereGeometry(1, 16, 16);
             const center = new THREE.Mesh(centerGeo, materialPurple);
             center.position.set(0, 3, zone.z);
+            center.castShadow = true;
+            center.receiveShadow = true;
             scene.add(center);
 
             const orbits = 6;
@@ -120,6 +294,8 @@ export function setupWorld(scene) {
                 // Start angle
                 const angle = Math.random() * Math.PI * 2;
                 orb.position.set(Math.cos(angle) * radius, 3, zone.z + Math.sin(angle) * radius);
+                orb.castShadow = true;
+                orb.receiveShadow = true;
                 orb.userData = { isOrbital: true, angle, radius, speed, centerY: 3, centerZ: zone.z };
 
                 scene.add(orb);
@@ -127,8 +303,8 @@ export function setupWorld(scene) {
             }
         }
 
-        // --- CONTACT ZONE (Secure Portal) ---
-        if (zone.name === 'contact') {
+        // --- PORTAL ZONE (Secure Portal) ---
+        if (zone.name === 'portal') {
             // Geometric placeholders replaced by GLTF portal configured at bottom of setupWorld
         }
     });
@@ -144,7 +320,7 @@ export function setupWorld(scene) {
     ctx.fillStyle = '#050510';
     ctx.fillRect(0, 0, 512, 512);
     ctx.strokeStyle = '#00f0ff';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2; // thin, subtle lines instead of the old thick neon strokes
 
     ctx.beginPath();
     for (let i = 0; i <= 512; i += 64) {
@@ -156,17 +332,20 @@ export function setupWorld(scene) {
     const gridTexture = new THREE.CanvasTexture(canvas);
     gridTexture.wrapS = THREE.RepeatWrapping;
     gridTexture.wrapT = THREE.RepeatWrapping;
-    gridTexture.repeat.set(40, 40); // Need more tiles for larger floor
+    // Tile density held at ~3 world units/tile across the new elongated floor
+    // (320/107 ≈ 120/40, matching the original ratio) so tiles don't stretch.
+    gridTexture.repeat.set(40, 107);
 
-    // Make grid much longer to cover z=0 to z=-60
-    const gridGeo = new THREE.PlaneGeometry(120, 120);
+    // Floor extended to 120x320 and recentered so it spans the full corridor,
+    // from the hero zone (z=0) down past the portal zone (z=-240).
+    const gridGeo = new THREE.PlaneGeometry(120, 320);
     const gridMat = new THREE.MeshStandardMaterial({
-        color: 0x001111,
+        color: 0x050510,
         map: gridTexture,
         emissiveMap: gridTexture,
         emissive: 0x00f0ff,
-        emissiveIntensity: 1.5,
-        roughness: 0.1,
+        emissiveIntensity: 0.1,
+        roughness: 0.3,
         metalness: 0.8,
         transparent: true,
         opacity: 0.8 // Fading happens naturally via Scene Fog!
@@ -175,9 +354,12 @@ export function setupWorld(scene) {
     const neonFloor = new THREE.Mesh(gridGeo, gridMat);
     neonFloor.rotation.x = -Math.PI / 2;
     neonFloor.position.y = -2;
-    // Shift floor center to match world depth
-    neonFloor.position.z = -25;
+    // Recentered on the corridor's midpoint so the plane covers z=35 to z=-285.
+    neonFloor.position.z = -125;
+    neonFloor.receiveShadow = true;
     scene.add(neonFloor);
+
+    buildEnvironment(scene);
 
     // Initialize Models
     loadGuardian(scene, objects);
@@ -187,17 +369,23 @@ export function setupWorld(scene) {
     loadPortal(scene, objects);
 }
 
-export function updateWorld() {
+export function updateWorld(delta) {
+    // Every increment below was originally tuned as a fixed per-frame step at an
+    // assumed 60fps. Multiplying by dt60 (delta scaled to a 60fps baseline) keeps
+    // that same tuned motion speed while decoupling it from actual refresh rate —
+    // without this, motion runs 2x too fast on a 144Hz display.
+    const dt60 = delta * 60;
+
     objects.forEach((obj) => {
         // About / Generic floating
         if (obj.userData.isFloating) {
-            obj.userData.time += obj.userData.floatSpeed;
+            obj.userData.time += obj.userData.floatSpeed * dt60;
             obj.position.y = obj.userData.initialY + Math.sin(obj.userData.time) * 0.4;
         }
 
         // Skills Orbiter
         if (obj.userData.isOrbital) {
-            obj.userData.angle += obj.userData.speed;
+            obj.userData.angle += obj.userData.speed * dt60;
             obj.position.x = Math.cos(obj.userData.angle) * obj.userData.radius;
             obj.position.z = obj.userData.centerZ + Math.sin(obj.userData.angle) * obj.userData.radius;
             // Add slight vertical wobble
@@ -206,16 +394,22 @@ export function updateWorld() {
 
         // GLTF Models Animations
         if (obj.userData.isDrone) {
-            obj.userData.time += 0.05; // Time accumulator for drone
+            obj.userData.time += 0.05 * dt60; // Time accumulator for drone
             obj.position.y = 2 + Math.sin(obj.userData.time) * 0.3;
         }
 
         if (obj.userData.isReactor) {
-            obj.rotation.y += 0.002;
+            obj.rotation.y += 0.002 * dt60;
         }
 
         if (obj.userData.isPortal) {
-            obj.rotation.z += 0.003;
+            obj.rotation.z += 0.003 * dt60;
+        }
+
+        if (obj.userData.isContainmentRing) {
+            // Counter-rotates independently of the reactor's own Y spin so it
+            // reads as a separate magnetic containment field, not a stuck part.
+            obj.rotation.z += 0.0025 * dt60;
         }
     });
 }

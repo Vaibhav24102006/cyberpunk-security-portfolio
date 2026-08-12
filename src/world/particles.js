@@ -72,9 +72,9 @@ export function updateParticles() {
 
             pz += system.userData.driftSpeedZ;
 
-            // Vortex effect near contact zone (z = -48)
-            // If particle gets close to z=-48, pull it to center
-            const distToPortal = Math.abs(pz - (-48));
+            // Vortex effect near the portal zone (z = -240, see zones.js)
+            // If particle gets close to the portal, pull it to center
+            const distToPortal = Math.abs(pz - (-240));
             if (distToPortal < 10) {
                 // Pull X and Y towards 0
                 const pullStrength = (10 - distToPortal) * 0.002;
@@ -88,9 +88,11 @@ export function updateParticles() {
                 py = spiralY;
             }
 
-            // Loop back if they drift too far past camera (assuming max z around +10)
+            // Loop back if they drift too far past camera (assuming max z around +10).
+            // Reset point extended to -260 (past the portal zone) so particles cycle
+            // across the whole corridor instead of only its first ~85 units.
             if (pz > 15) {
-                pz = -70; // send them to back of the world
+                pz = -260; // send them to back of the world
                 // reset X and Y randomly safely
                 px = (Math.random() - 0.5) * 120;
                 py = (Math.random() - 0.5) * 80;

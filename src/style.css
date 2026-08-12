@@ -22,13 +22,66 @@ h3,
     font-family: 'Orbitron', sans-serif;
 }
 
-.hero-content {
-    position: relative;
-    z-index: 10;
-    max-width: 800px;
-    padding: 0 2rem;
-    display: none;
-    /* Temporarily hidden for 3D scene debugging */
+#loader {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    background: #05050f;
+}
+
+#loader-text {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--neon-cyan);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.loader-ellipsis {
+    animation: loader-ellipsis-blink 0.9s step-end infinite;
+}
+
+@keyframes loader-ellipsis-blink {
+
+    0%,
+    100% {
+        opacity: 1
+    }
+
+    50% {
+        opacity: 0
+    }
+}
+
+#loader-bar-track {
+    width: min(320px, 70vw);
+    height: 4px;
+    background: rgba(0, 240, 255, 0.15);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    overflow: hidden;
+}
+
+#loader-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 10px var(--neon-cyan);
+    transition: width 0.2s ease-out;
+}
+
+#progress {
+    font-family: 'Orbitron', sans-serif;
+    color: #888;
+    letter-spacing: 0.2em;
+    font-size: 0.85rem;
+    margin: 0;
 }
 
 #webgl {
