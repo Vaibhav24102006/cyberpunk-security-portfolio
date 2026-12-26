@@ -5,6 +5,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cyberpunk Security Lab | Vaibhav Jain</title>
+    <meta name="description"
+        content="Vaibhav Jain — cybersecurity researcher with 10+ responsibly disclosed bug bounty findings and three government cybercrime internships. Explore an interactive 3D cyber defense lab portfolio." />
+    <meta name="theme-color" content="#00f0ff" />
+
+    <!-- Open Graph / social preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Cyberpunk Security Lab | Vaibhav Jain" />
+    <meta property="og:description"
+        content="Cybersecurity Researcher • Bug Bounty • OSINT &amp; Digital Forensics — an interactive 3D portfolio built with Three.js." />
+    <meta property="og:url" content="https://Vaibhav24102006.github.io/cyberpunk-security-portfolio/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Cyberpunk Security Lab | Vaibhav Jain" />
+    <meta name="twitter:description"
+        content="Cybersecurity Researcher • Bug Bounty • OSINT &amp; Digital Forensics — an interactive 3D portfolio." />
+
+    <link rel="canonical" href="https://Vaibhav24102006.github.io/cyberpunk-security-portfolio/" />
+    <!-- Minimal inline glyph favicon — a cyan security-lab bracket, no external asset needed -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305050f'/%3E%3Cpath d='M9 8 L4 16 L9 24 M23 8 L28 16 L23 24' stroke='%2300f0ff' stroke-width='2.5' fill='none'/%3E%3C/svg%3E" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -24,86 +44,229 @@
     </div>
 
     <!-- Three.js Canvas container -->
-    <canvas id="webgl"></canvas>
+    <canvas id="webgl" aria-hidden="true"></canvas>
 
     <!-- Diegetic HUD dressing: cinematic letterbox bars + subtle CRT scanlines,
          layered above the canvas so the 2D overlay reads as part of the lab's
          viewfinder rather than a plain web page stacked on top of a 3D scene. -->
-    <div id="scanline-overlay"></div>
-    <div id="letterbox-top"></div>
-    <div id="letterbox-bottom"></div>
+    <div id="scanline-overlay" aria-hidden="true"></div>
+    <div id="letterbox-top" aria-hidden="true"></div>
+    <div id="letterbox-bottom" aria-hidden="true"></div>
+
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <!-- Persistent recruiter-first navigation — stays reachable the whole
+         scroll instead of requiring a full traversal of the 3D corridor to
+         find contact info. -->
+    <nav class="site-nav" aria-label="Primary">
+        <a href="#hero" class="nav-brand">VJ_</a>
+        <div class="nav-links">
+            <a href="#about" class="nav-link">About</a>
+            <a href="#projects" class="nav-link">Projects</a>
+            <a href="#skills" class="nav-link">Skills</a>
+            <a href="#research" class="nav-link">Research</a>
+            <a href="#contact" class="nav-link">Contact</a>
+        </div>
+        <div class="nav-actions">
+            <a href="%BASE_URL%resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+            <a href="https://github.com/Vaibhav24102006" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="mailto:vaibhavjain24102006@gmail.com">Email</a>
+        </div>
+    </nav>
 
     <!-- HTML Content Overlay -->
-    <main>
+    <main id="main-content">
         <section class="hero panel" id="hero">
             <h3 class="subtitle"
                 style="font-size: 1rem; color: var(--neon-magenta); letter-spacing: 0.3em; margin-bottom: 2rem;">SYSTEM
                 BOOT SEQUENCE...</h3>
             <h1 class="glitch" data-text="Vaibhav Jain">Vaibhav Jain</h1>
-            <p class="subtitle">Cybersecurity Dev • AI Security • Web</p>
-            <p style="margin-top: 1rem; color: #888; letter-spacing: 0.1em; text-transform: uppercase;">Building secure
-                systems, intelligent defenses, and interactive digital experiences.</p>
+            <p class="subtitle">Cybersecurity Researcher • Bug Bounty • OSINT &amp; Digital Forensics</p>
+            <p style="margin-top: 1rem; color: #888; letter-spacing: 0.1em; text-transform: uppercase;">Cybersecurity
+                undergraduate with three government cybercrime internships and 10+ responsibly disclosed
+                vulnerabilities.</p>
+            <div class="hero-ctas">
+                <a href="#projects" class="neon-btn">View Projects</a>
+                <a href="#contact" class="neon-btn">Contact</a>
+            </div>
         </section>
 
         <section class="about panel" id="about">
             <h2>Identity Scan</h2>
             <div class="glass-container">
                 <p style="color: var(--neon-cyan); font-weight: bold; margin-bottom: 1rem; font-size: 1.5rem;">BCA
-                    Cybersecurity Student</p>
-                <p>Securing the digital frontier. My core focus lies at the intersection of AI Security, Ethical
-                    Hacking, and building robust, impenetrable web architectures.</p>
+                    Cybersecurity Student, Poornima University</p>
+                <p>I work at the intersection of cyber investigation and application security — three government
+                    cybercrime internships (Rajasthan Police Headquarters, Amroha, Police Commissionerate Agra)
+                    doing OSINT, digital evidence handling, and complaint analysis, alongside independent bug bounty
+                    research with 10+ responsibly disclosed web application findings.</p>
             </div>
         </section>
 
         <section class="projects panel" id="projects">
             <h2>Threat Analysis</h2>
-            <div class="glass-container" style="text-align: left;">
-                <h3 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-family: 'Orbitron', sans-serif;">AI
-                    Malware Detection Engine</h3>
-                <p style="font-size: 1rem; color: #aaa; margin-bottom: 1.5rem;"><strong>Stack:</strong> Machine
-                    Learning, Python<br>An intelligent defense system trained to identify zero-day threats.</p>
+            <div class="glass-container project-panel">
+                <p class="project-panel-hint">The first three are staged as 3D pillars in the scene above — click or
+                    tap one (or Tab to it and press Enter) to pin its briefing panel open.</p>
 
-                <h3 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-family: 'Orbitron', sans-serif;">
-                    Cyberpunk WebGL Portfolio</h3>
-                <p style="font-size: 1rem; color: #aaa; margin-bottom: 1.5rem;"><strong>Stack:</strong> Three.js, GSAP,
-                    Vite<br>Interactive 3D defense system simulation and digital resume.</p>
+                <article class="project-entry">
+                    <button type="button" class="project-trigger" data-pillar-index="0" aria-pressed="false">
+                        <h3 class="project-title">AI-Assisted Cyber Crime Complaint Analysis System</h3>
+                    </button>
+                    <p class="project-meta">Rajasthan Police Headquarters, Cyber Crime Branch · Python, Offline OCR,
+                        Entity Extraction</p>
+                    <p class="project-desc">Built during a government cybersecurity internship — structured
+                        cyber-complaint analysis, offline OCR processing, and entity extraction for investigator-ready
+                        reporting.</p>
+                </article>
 
-                <h3 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-family: 'Orbitron', sans-serif;">Vaibhav
-                    Tools E-Commerce</h3>
-                <p style="font-size: 1rem; color: #aaa; margin-bottom: 1.5rem;"><strong>Stack:</strong> React,
-                    Node.js<br>Secure full-stack platform for digital tool distribution.</p>
+                <article class="project-entry">
+                    <button type="button" class="project-trigger" data-pillar-index="1" aria-pressed="false">
+                        <h3 class="project-title">OSINT-Based Cyber Investigation Support Tool</h3>
+                    </button>
+                    <p class="project-meta">Cyber Cell, Police Commissionerate Agra · Python, OSINT</p>
+                    <p class="project-desc">Built during a government cybersecurity internship — processes phone
+                        numbers, emails, and IP addresses to support structured intelligence gathering for
+                        investigators.</p>
+                </article>
 
-                <h3 style="color: var(--neon-cyan); margin-bottom: 0.5rem; font-family: 'Orbitron', sans-serif;">Diet AI
-                    Hackathon</h3>
-                <p style="font-size: 1rem; color: #aaa;"><strong>Stack:</strong> Generative AI, REST
-                    APIs<br>Award-winning hackathon project providing automated nutritional intelligence.</p>
+                <article class="project-entry">
+                    <button type="button" class="project-trigger" data-pillar-index="2" aria-pressed="false">
+                        <h3 class="project-title">Cyberpunk Security Lab</h3>
+                    </button>
+                    <p class="project-meta">Personal project — this site · Three.js, WebGL, GSAP, Vite</p>
+                    <p class="project-desc">This interactive 3D cyber-defense-lab portfolio itself — GLTF/Draco
+                        pipeline, custom post-processing, and a scroll-driven cinematic camera system.</p>
+                    <div class="project-links">
+                        <a href="https://github.com/Vaibhav24102006/cyberpunk-security-portfolio" target="_blank"
+                            rel="noopener noreferrer" class="project-link">Source →</a>
+                        <a href="https://vaibhav24102006.github.io/cyberpunk-security-portfolio/" target="_blank"
+                            rel="noopener noreferrer" class="project-link">Live Demo →</a>
+                    </div>
+                </article>
+
+                <hr class="project-divider" />
+
+                <article class="project-entry">
+                    <h3 class="project-title-static">Photo Forensics Tool <span class="project-status">In
+                            Development</span></h3>
+                    <p class="project-meta">Personal project · Digital Image Forensics</p>
+                    <p class="project-desc">A digital image forensics tool to detect metadata tampering and
+                        manipulation anomalies for digital evidence validation.</p>
+                </article>
+
+                <article class="project-entry">
+                    <h3 class="project-title-static">Angle Bot <span class="project-status">In Development</span></h3>
+                    <p class="project-meta">Personal project · AI-assisted Security Analysis</p>
+                    <p class="project-desc">An AI-assisted cybersecurity analysis tool for structured vulnerability
+                        assessment and web security insight generation.</p>
+                </article>
+
+                <article class="project-entry">
+                    <h3 class="project-title-static">Fit India</h3>
+                    <p class="project-meta">Personal project · Web Application</p>
+                    <p class="project-desc">AI-powered health platform built with secure web architecture, structured
+                        authentication, and backend validation.</p>
+                </article>
+
+                <article class="project-entry">
+                    <h3 class="project-title-static">Oasis</h3>
+                    <p class="project-meta">Personal project · Web Application</p>
+                    <p class="project-desc">A gamer's e-commerce platform — database-driven web application
+                        implementing structured data handling and secure development practices.</p>
+                </article>
             </div>
         </section>
 
         <section class="skills panel" id="skills">
             <h2>Capability Matrix</h2>
-            <div class="glass-container">
-                <ul class="skill-list">
-                    <li>Python</li>
-                    <li>Cybersecurity</li>
-                    <li>Penetration Testing</li>
-                    <li>Three.js</li>
-                    <li>JavaScript</li>
-                    <li>Machine Learning</li>
-                    <li>React</li>
-                    <li>Ethical Hacking</li>
-                </ul>
+            <div class="glass-container skill-groups">
+                <div class="skill-group">
+                    <h3 class="skill-group-title">Security &amp; Offensive Testing</h3>
+                    <ul class="skill-list">
+                        <li>OWASP Top 10</li>
+                        <li>Web App Pentesting</li>
+                        <li>IDOR / Access Control</li>
+                        <li>Auth Testing</li>
+                        <li>Basic Cryptography</li>
+                    </ul>
+                </div>
+                <div class="skill-group">
+                    <h3 class="skill-group-title">Engineering</h3>
+                    <ul class="skill-list">
+                        <li>JavaScript</li>
+                        <li>Python</li>
+                        <li>React.js</li>
+                        <li>Node.js</li>
+                        <li>Three.js / WebGL</li>
+                    </ul>
+                </div>
+                <div class="skill-group">
+                    <h3 class="skill-group-title">Tools &amp; Systems</h3>
+                    <ul class="skill-list">
+                        <li>Burp Suite</li>
+                        <li>Kali Linux</li>
+                        <li>Nmap</li>
+                        <li>Wireshark</li>
+                        <li>Git</li>
+                    </ul>
+                </div>
+                <div class="skill-group">
+                    <h3 class="skill-group-title">Research &amp; Investigation</h3>
+                    <ul class="skill-list">
+                        <li>Bug Bounty</li>
+                        <li>OSINT</li>
+                        <li>Digital Forensics</li>
+                        <li>CTF (TryHackMe)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="glass-container research-panel" id="research">
+                <h3 class="research-heading">Security Research</h3>
+                <div class="research-grid">
+                    <div class="research-item">
+                        <span class="research-index">01</span>
+                        <h4>Vulnerability Research</h4>
+                        <p>10+ responsibly disclosed web application security findings across established bug bounty
+                            programs, including Notion — focused on IDOR/BOLA, broken access control, privilege
+                            escalation, authentication/authorization, OAuth/OIDC, and API security.</p>
+                    </div>
+                    <div class="research-item">
+                        <span class="research-index">02</span>
+                        <h4>CTF &amp; Labs</h4>
+                        <p>TryHackMe Junior Penetration Tester, Advent of Cyber, Web Application Security Labs, Top
+                            10% Ranking.</p>
+                    </div>
+                    <div class="research-item">
+                        <span class="research-index">03</span>
+                        <h4>Cyber Investigation</h4>
+                        <p>Three government cybercrime internships — Rajasthan Police Headquarters, Amroha, and Police
+                            Commissionerate Agra — covering OSINT-based investigation, digital evidence handling, and
+                            cyber fraud complaint analysis.</p>
+                    </div>
+                    <div class="research-item">
+                        <span class="research-index">04</span>
+                        <h4>Certifications &amp; Training</h4>
+                        <p>Certified Ethical Hacker (CEH v13), Google Cybersecurity Professional Certificate, KAVACH
+                            1.0 Cybersecurity Awareness Initiative.</p>
+                    </div>
+                </div>
             </div>
         </section>
 
         <section class="contact panel" id="contact">
             <h2>Secure Channel</h2>
             <div class="glass-container">
-                <p style="margin-bottom: 2rem;">Initialize Secure Connection to the outside world...</p>
+                <p class="contact-availability">Open to cybersecurity internships, bug bounty collaboration, and
+                    security-focused engineering work.</p>
                 <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                    <a href="https://github.com/Vaibhav24102006" target="_blank" class="neon-btn">GitHub</a>
-                    <a href="#" class="neon-btn">LinkedIn</a>
-                    <a href="mailto:contact@example.com" class="neon-btn">Email</a>
+                    <a href="mailto:vaibhavjain24102006@gmail.com" class="neon-btn neon-btn-primary">Email Me</a>
+                    <a href="https://github.com/Vaibhav24102006" target="_blank" rel="noopener noreferrer"
+                        class="neon-btn">GitHub</a>
+                    <a href="https://www.linkedin.com/in/vaibhav-jain-56b0b8328" target="_blank" rel="noopener noreferrer"
+                        class="neon-btn">LinkedIn</a>
+                    <a href="%BASE_URL%resume.pdf" target="_blank" rel="noopener noreferrer" class="neon-btn">Resume</a>
                 </div>
             </div>
         </section>

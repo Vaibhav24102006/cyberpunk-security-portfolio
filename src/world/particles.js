@@ -29,6 +29,11 @@ function createParticleLayer(scene, count, size, color, spreadXZ, spreadY, sprea
     return particles;
 }
 
+// Scales per-frame drift/rotation speed, not particle count — reduced-motion
+// visitors still get the depth cue of a starfield, just a static-feeling one.
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionScale = reduceMotion ? 0.15 : 1;
+
 export function setupParticles(scene) {
     // Media query performance check for mobile devices
     const isMobile = window.innerWidth < 800;
@@ -61,7 +66,7 @@ export function setupParticles(scene) {
 export function updateParticles() {
     particleSystems.forEach(system => {
         // Rotation for parallax feel
-        system.rotation.y += system.userData.rotSpeedY;
+        system.rotation.y += system.userData.rotSpeedY * motionScale;
 
         // Z-drift for continuous forward motion
         const positions = system.geometry.attributes.position.array;
@@ -70,11 +75,11 @@ export function updateParticles() {
             let py = positions[i + 1];
             let pz = positions[i + 2];
 
-            pz += system.userData.driftSpeedZ;
+            pz += system.userData.driftSpeedZ * motionScale;
 
-            // Vortex effect near the portal zone (z = -240, see zones.js)
+            // Vortex effect near the portal zone (z = -200, see zones.js)
             // If particle gets close to the portal, pull it to center
-            const distToPortal = Math.abs(pz - (-240));
+            const distToPortal = Math.abs(pz - (-200));
             if (distToPortal < 10) {
                 // Pull X and Y towards 0
                 const pullStrength = (10 - distToPortal) * 0.002;

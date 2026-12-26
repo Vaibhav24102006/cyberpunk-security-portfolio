@@ -193,7 +193,11 @@ export function setupWorld(scene) {
 
     const droneLight = new THREE.PointLight(0x00f0ff, 1.0, 25);
     droneLight.position.set(-12, 7, -140); // Drone zone glow — matches the overhead sentinel
+    // Doubles as the drone's "sensor" — a slow intensity pulse reads as an
+    // active scanning system instead of a static area light.
+    droneLight.userData = { isSensorPulse: true, baseIntensity: 1.0, time: 0 };
     scene.add(droneLight);
+    objects.push(droneLight);
 
     const portalLight = new THREE.PointLight(0x00f0ff, 1.0, 25);
     portalLight.position.set(0, 3, -200); // Portal zone glow
@@ -403,6 +407,14 @@ export function updateWorld(delta) {
             // set in models.js — this line runs every frame and would otherwise
             // silently pull the drone back down to the old height.
             obj.position.y = 8 + Math.sin(obj.userData.time) * 0.3;
+            // Slow scanning yaw, much lower frequency than the hover bob, so it
+            // reads as a deliberate sweep — a surveillance system, not a toy.
+            obj.rotation.y = Math.sin(obj.userData.time * 0.35) * 0.5;
+        }
+
+        if (obj.userData.isSensorPulse) {
+            obj.userData.time += 0.02 * dt60;
+            obj.intensity = obj.userData.baseIntensity + Math.sin(obj.userData.time) * 0.4;
         }
 
         if (obj.userData.isReactor) {
